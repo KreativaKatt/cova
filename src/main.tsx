@@ -8,3 +8,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 )
+
+import PhoneFrameGate from "./PhoneFrameGate";
+
+createRoot(document.getElementById("root")!).render(
+  <PhoneFrameGate>
+    <App />
+  </PhoneFrameGate>
+);
