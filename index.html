@@ -1,123 +1,16 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cova Hi-Fi Walkthrough</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lora:wght@600;700&display=swap">
-<style>
-:root{--sage:#DDEADF;--deep:#1A4A40;--char:#263632;--terra:#C96E4B;--gold:#E0A935;--cream:#FAF7F0;--line:#C9D8CC;--mut:#52625C;color-scheme:light}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--sage);color:var(--char);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}
-.stage{min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:32px;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.rail{display:none;width:250px;flex:none;max-height:calc(100dvh - 32px);overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:18px 14px}
-.rail h1{font-family:Lora,Georgia,serif;font-size:1.35rem;margin:0 4px 2px;color:var(--deep)}
-.rail p{margin:0 4px 14px;font-size:.85rem;color:var(--mut)}
-.rail h2{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);margin:14px 4px 6px}
-.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:7px 8px;font-size:.92rem;min-height:36px}
-.rail button i{font-style:normal;font-size:.75rem;font-weight:700;color:var(--mut);width:22px;flex:none}
-.rail button:hover{background:#fff}
-.rail button.on{background:var(--deep);color:#fff}.rail button.on i{color:var(--gold)}
-.main{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;width:min(100%,calc((100dvh - 92px) * 916 / 1860))}
-@media (min-width:900px){.rail{display:block}.main{width:calc((100dvh - 92px) * 916 / 1860)}}
-.phone{position:relative;width:100%;aspect-ratio:916/1860;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.fr{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s;pointer-events:none}
-.fr.on{opacity:1}
-.hot{position:absolute;background:transparent;border:0;padding:0;border-radius:calc(30*100cqw/916)}
-.hot:focus-visible{outline:3px solid var(--gold)}
-.show .hot{outline:3px dashed var(--gold);background:rgba(224,169,53,.18)}
-.ov{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--char)}
-.ov.ring{border:calc(5*100cqw/916) solid var(--deep);background:rgba(221,234,223,.45);border-radius:calc(var(--r)*100cqw/916)}
-.ov.dot{background:var(--deep);border-radius:50%}
-.ov.text{background:#fff;justify-content:flex-start;font-size:calc(var(--fs)*100cqw/916)}
-.ov.count{background:#FFFCF3;border:calc(3*100cqw/916) solid var(--deep);border-radius:calc(var(--r)*100cqw/916);font-size:calc(40*100cqw/916);font-weight:700;color:var(--deep)}
-.toast{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--char);color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;text-align:center;max-width:86%;pointer-events:none;opacity:0;transition:opacity .2s}
-.toast.on{opacity:1}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:max-content;max-width:calc(100vw - 32px)}
-.bar button,.lk{background:#fff;border:2px solid var(--deep);color:var(--deep);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.9rem;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
-.bar button.act{background:var(--deep);color:#fff}
-@media (prefers-reduced-motion:reduce){.fr,.toast{transition:none}}
-</style>
-<div class="stage" id="stage">
- <aside class="rail" id="rail" aria-label="Screens"></aside>
- <section class="main">
-  <div class="phone" id="phone"><img class="fr on" id="la" alt="Cova screen"><img class="fr" id="lb" alt="Cova screen"><div id="ovs"></div><div id="hots"></div><div class="toast" id="toast" role="status"></div></div>
-  <div class="bar"><button id="rs">Restart</button><button id="tp" aria-pressed="false">Show tap areas</button><a class="lk" href="live/">Try the live AI version</a></div>
- </section>
-</div>
-<script>
-(function(){
-var D={"frames":[{"id":"splash","g":"Onboarding","n":"Splash","f":"splash","auto":[1800,"ob1"],"hs":[{"x":0,"y":0,"w":916,"h":1860,"to":"ob1","l":"Continue"}]},{"id":"ob1","g":"Onboarding","n":"Find help in minutes","f":"ob1","hs":[{"x":56,"y":250,"w":804,"h":1050,"to":"ob2","l":"Next slide"},{"x":104,"y":1517,"w":692,"h":126,"to":"landing","l":"Get started"}]},{"id":"ob2","g":"Onboarding","n":"Discover programs","f":"ob2","hs":[{"x":56,"y":250,"w":804,"h":1050,"to":"ob3","l":"Next slide"},{"x":104,"y":1517,"w":692,"h":126,"to":"landing","l":"Get started"}]},{"id":"ob3","g":"Onboarding","n":"100% secure","f":"ob3","hs":[{"x":56,"y":250,"w":804,"h":1050,"to":"landing","l":"Next"},{"x":104,"y":1517,"w":692,"h":126,"to":"landing","l":"Get started"}]},{"id":"landing","g":"Account","n":"Login, sign up or guest","f":"landing","hs":[{"x":113,"y":527,"w":693,"h":126,"to":"login","l":"Login or sign up"},{"x":113,"y":703,"w":690,"h":126,"to":"q1","l":"Continue as guest"},{"x":108,"y":972,"w":700,"h":111,"to":"q1","l":"Continue with Apple"},{"x":108,"y":1133,"w":700,"h":111,"to":"q1","l":"Continue with Google"}]},{"id":"login","g":"Account","n":"Log in","f":"login","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":989,"w":693,"h":126,"to":"home","l":"Log in"},{"x":262,"y":1550,"w":390,"h":70,"to":"su0","l":"Create account"}]},{"id":"su0","g":"Account","n":"Sign up","f":"su0","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":440,"w":692,"h":126,"to":"su1","l":"Name field"},{"x":112,"y":665,"w":692,"h":126,"to":"su1","l":"Email"},{"x":112,"y":890,"w":692,"h":126,"to":"su1","l":"Password"}]},{"id":"su1","g":"Account","n":"Sign up: name","f":"su1","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":665,"w":692,"h":126,"to":"su2","l":"Email field"},{"x":112,"y":890,"w":692,"h":126,"to":"su2","l":"Password"}]},{"id":"su2","g":"Account","n":"Sign up: email","f":"su2","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":890,"w":692,"h":126,"to":"su3","l":"Password field"}]},{"id":"su3","g":"Account","n":"Sign up: password","f":"su3","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":1155,"w":692,"h":126,"to":"su4","l":"Confirm password"}]},{"id":"su4","g":"Account","n":"Sign up: confirm","f":"su4","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":1290,"w":692,"h":100,"to":"su5","l":"Agree to terms"}]},{"id":"su5","g":"Account","n":"Sign up: ready","f":"su5","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":1420,"w":692,"h":126,"to":"q1","l":"Create account"}]},{"id":"q1","g":"Questions","n":"What support?","f":"q1","ov":[{"id":"a","k":"ring","x":113,"y":663,"w":312,"h":232,"r":44},{"id":"b","k":"ring","x":467,"y":663,"w":312,"h":232,"r":44},{"id":"c","k":"ring","x":113,"y":929,"w":312,"h":232,"r":44},{"id":"d","k":"ring","x":467,"y":929,"w":312,"h":232,"r":44}],"hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":113,"y":663,"w":312,"h":232,"tog":"a","l":"Farm produce"},{"x":467,"y":663,"w":312,"h":232,"tog":"b","l":"Senior SNAP"},{"x":113,"y":929,"w":312,"h":232,"tog":"c","l":"Medical"},{"x":467,"y":929,"w":312,"h":232,"tog":"d","l":"Utility bill"},{"x":112,"y":1275,"w":668,"h":118,"to":"zip","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"zip","g":"Questions","n":"ZIP code","f":"zip","ov":[{"id":"z","k":"text","x":148,"y":640,"w":300,"h":60,"t":"27610","fs":40}],"hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":603,"w":668,"h":134,"tog":"z","l":"ZIP field"},{"x":112,"y":755,"w":460,"h":60,"toast":"'Why am I asked this?' is only built for the income question","l":"Why am I asked this"},{"x":112,"y":1275,"w":668,"h":118,"to":"med","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"med","g":"Questions","n":"Medical costs","f":"med","ov":[{"id":"y","k":"dot","x":161.0,"y":876.0,"w":44,"h":44},{"id":"n","k":"dot","x":161.0,"y":1044.0,"w":44,"h":44}],"hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":832,"w":668,"h":134,"radio":["y","n"],"pick":"y","l":"Yes"},{"x":112,"y":1000,"w":668,"h":134,"radio":["y","n"],"pick":"n","l":"No"},{"x":112,"y":1148,"w":460,"h":60,"toast":"'Why am I asked this?' is only built for the income question","l":"Why am I asked this"},{"x":112,"y":1275,"w":668,"h":118,"to":"income","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"income","g":"Questions","n":"Monthly income","f":"income","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":998,"w":668,"h":118,"to":"house","l":"Rather not say"},{"x":112,"y":1128,"w":460,"h":62,"to":"incwhy","l":"Why am I asked this"},{"x":112,"y":1275,"w":668,"h":118,"to":"house","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"incwhy","g":"Questions","n":"Why we ask about money","f":"incwhy","hs":[{"x":735,"y":1005,"w":70,"h":80,"to":"<","l":"Close"},{"x":112,"y":1490,"w":692,"h":130,"to":"<","l":"Back to the question"}]},{"id":"house","g":"Questions","n":"Who lives with you","f":"house","ov":[{"id":"c1","k":"count","x":688,"y":602,"w":92,"h":80,"r":14},{"id":"c2","k":"count","x":688,"y":714,"w":92,"h":80,"r":14},{"id":"c3","k":"count","x":688,"y":826,"w":92,"h":80,"r":14},{"id":"c4","k":"count","x":688,"y":938,"w":92,"h":80,"r":14}],"hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":688,"y":602,"w":92,"h":80,"inc":"c1","l":"Children"},{"x":688,"y":714,"w":92,"h":80,"inc":"c2","l":"Teens"},{"x":688,"y":826,"w":92,"h":80,"inc":"c3","l":"Adults"},{"x":688,"y":938,"w":92,"h":80,"inc":"c4","l":"Seniors"},{"x":112,"y":1275,"w":668,"h":118,"to":"checking","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"checking","g":"Results","n":"Checking programs","f":"checking","auto":[2200,"results"],"hs":[{"x":0,"y":0,"w":916,"h":1860,"to":"results","l":"Continue"}]},{"id":"results","g":"Results","n":"Programs you may qualify for","f":"results","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":110,"y":535,"w":370,"h":50,"to":"q1","l":"Change my answers"},{"x":145,"y":1122,"w":600,"h":113,"to":"checklist","l":"See what you need"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"checklist","g":"Results","n":"What you'll need","f":"checklist","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":1275,"w":668,"h":118,"to":"next","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"next","g":"Results","n":"What's next","f":"next","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":449,"w":668,"h":196,"to":"family","l":"Send to my family"},{"x":112,"y":680,"w":668,"h":196,"toast":"Apply online or by mail is not in this walkthrough","l":"Apply online or by mail"},{"x":112,"y":910,"w":668,"h":196,"toast":"Call SNAP is not in this walkthrough","l":"Call SNAP"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"family","g":"Results","n":"Send to family","f":"family","ov":[{"id":"j","k":"ring","x":112,"y":602,"w":668,"h":178,"r":89}],"hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":602,"w":668,"h":178,"tog":"j","l":"Jodi"},{"x":112,"y":1275,"w":668,"h":118,"to":"allset","l":"Continue"},{"x":346,"y":1420,"w":188,"h":118,"to":"ask","l":"Ask Cova"},{"x":580,"y":1465,"w":170,"h":130,"to":"home0","l":"Finish later"},{"x":110,"y":1465,"w":200,"h":130,"toast":"Preferences is not in this walkthrough","l":"Preferences"}]},{"id":"allset","g":"Results","n":"You're all set","f":"allset","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":112,"y":1507,"w":668,"h":118,"to":"home","l":"Return home"}]},{"id":"home","g":"Home and Ask Cova","n":"Home","f":"home","hs":[{"x":147,"y":566,"w":598,"h":102,"to":"results","l":"View my Benefits Passport"},{"x":113,"y":820,"w":508,"h":378,"to":"results","l":"Senior SNAP"},{"x":358,"y":1460,"w":172,"h":105,"to":"ask","l":"Ask Cova"}]},{"id":"ask","g":"Home and Ask Cova","n":"Ask Cova","f":"ask","hs":[{"x":112,"y":1315,"w":668,"h":86,"to":"listen","l":"Ask Cova anything"},{"x":160,"y":785,"w":260,"h":86,"to":"chat","l":"Utility bills"},{"x":120,"y":680,"w":300,"h":86,"toast":"Only 'Utility bills' is wired in this walkthrough","l":"Food support"},{"x":440,"y":680,"w":332,"h":86,"toast":"Only 'Utility bills' is wired in this walkthrough","l":"Medicine costs"},{"x":435,"y":785,"w":300,"h":86,"toast":"Only 'Utility bills' is wired in this walkthrough","l":"Housing help"},{"x":110,"y":1470,"w":110,"h":115,"to":"home","l":"Home"}]},{"id":"listen","g":"Home and Ask Cova","n":"Listening","f":"listen","auto":[3200,"chat"],"hs":[{"x":395,"y":1190,"w":125,"h":180,"to":"ask","l":"Cancel"},{"x":212,"y":380,"w":464,"h":464,"to":"chat","l":"Done speaking"}]},{"id":"chat","g":"Home and Ask Cova","n":"Cova answers","f":"chat","hs":[{"x":112,"y":160,"w":190,"h":64,"to":"<","l":"Back"},{"x":151,"y":866,"w":590,"h":105,"to":"checking","l":"Add to my check"},{"x":112,"y":1020,"w":336,"h":96,"toast":"Read-aloud runs in the live version","l":"Read it to me"},{"x":112,"y":1137,"w":408,"h":95,"to":"family","l":"Text this to family"},{"x":110,"y":1470,"w":110,"h":115,"to":"home","l":"Home"}]},{"id":"home0","g":"Home and Ask Cova","n":"Home, before the check","f":"home0","hs":[{"x":146,"y":590,"w":623,"h":127,"to":"q1","l":"See my benefits"},{"x":370,"y":1558,"w":171,"h":104,"to":"ask","l":"Ask Cova"}]}]},FR=D.frames,by={},W=916,H=1860;
-FR.forEach(function(f){by[f.id]=f});
-var cur=null,hist=[],ov={},cnt={},tm=null,tt=null,layer='la';
-var $=function(i){return document.getElementById(i)};
-function pc(v,t){return (v/t*100)+'%'}
-function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},2600)}
-function drawOv(f){
- var box=$('ovs');box.innerHTML='';
- (f.ov||[]).forEach(function(o){
-  var key=f.id+':'+o.id,n=cnt[key]||0,vis=o.k==='count'?n>0:!!ov[key];
-  if(!vis)return;
-  var d=document.createElement('div');d.className='ov '+o.k;
-  d.style.cssText='left:'+pc(o.x,W)+';top:'+pc(o.y,H)+';width:'+pc(o.w,W)+';height:'+pc(o.h,H)+';--r:'+(o.r||0)+';--fs:'+(o.fs||0);
-  if(o.k==='text')d.textContent=o.t;if(o.k==='count')d.textContent=n;
-  box.appendChild(d);
- });
-}
-function drawHot(f){
- var box=$('hots');box.innerHTML='';
- f.hs.forEach(function(h){
-  var b=document.createElement('button');b.className='hot';b.setAttribute('aria-label',h.l||'Tap');
-  b.style.cssText='left:'+pc(h.x,W)+';top:'+pc(h.y,H)+';width:'+pc(h.w,W)+';height:'+pc(h.h,H);
-  b.addEventListener('click',function(){act(f,h)});box.appendChild(b);
- });
-}
-function swap(f){
- var nxt=layer==='la'?'lb':'la',im=$(nxt),old=$(layer);
- im.onload=function(){im.className='fr on';old.className='fr'};
- im.src='img/'+f.f+'.webp';layer=nxt;
- if(im.complete&&im.naturalWidth){im.className='fr on';old.className='fr'}
-}
-function show(id,push){
- var f=by[id];if(!f)return;
- if(push&&cur)hist.push(cur);
- cur=id;clearTimeout(tm);swap(f);drawOv(f);drawHot(f);rail();
- if(f.auto)tm=setTimeout(function(){if(cur===id)show(f.auto[1],true)},f.auto[0]);
-}
-function act(f,h){
- if(h.to==='<'){var p=hist.pop();if(p)show(p,false);return}
- if(h.to){show(h.to,true);return}
- if(h.toast){toast(h.toast);return}
- var k=f.id+':';
- if(h.tog){ov[k+h.tog]=!ov[k+h.tog]}
- else if(h.radio){h.radio.forEach(function(i){ov[k+i]=(i===h.pick)})}
- else if(h.inc){cnt[k+h.inc]=((cnt[k+h.inc]||0)+1)%10}
- drawOv(f);
-}
-function rail(){
- var r=$('rail'),g='',h='<h1>Cova</h1><p>Tap the screen like a phone. Arrow keys step through in order.</p>';
- FR.forEach(function(f,i){
-  if(f.g!==g){g=f.g;h+='<h2>'+g+'</h2>'}
-  h+='<button data-id="'+f.id+'" class="'+(f.id===cur?'on':'')+'"><i>'+(i+1)+'</i>'+f.n+'</button>';
- });
- r.innerHTML=h;
- r.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-id'),true)})});
-}
-function step(d){var i=FR.findIndex(function(f){return f.id===cur})+d;if(i>=0&&i<FR.length){hist.push(cur);cur=null;show(FR[i].id,false);hist.pop();}}
-$('rs').addEventListener('click',function(){ov={};cnt={};hist=[];show('splash',false)});
-$('tp').addEventListener('click',function(){var s=$('stage').classList.toggle('show');this.classList.toggle('act',s);this.setAttribute('aria-pressed',s)});
-document.addEventListener('keydown',function(e){
- if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='h'||e.key==='H')$('tp').click();
-});
-show('splash',false);
-setTimeout(function(){toast('Tap the buttons. Press H to see tap areas.')},400);
-setTimeout(function(){FR.forEach(function(f){var i=new Image();i.src='img/'+f.f+'.webp'})},1200);
-})();
-</script>
-
+<html lang="<!-- figma:lang -->">
+  <head>
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><!-- figma:title --></title>
+    <!-- figma:head-end -->
+  </head>
+  <body>
+    <!-- figma:body-start -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
+  </body>
 </html>

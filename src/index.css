@@ -1,0 +1,258 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..600;1,9..144,500..600&display=swap');
+@import 'tailwindcss';
+
+/* Faces resolved for this Make file (Figma imported fonts). */
+@font-face {
+  font-family: 'DM Sans:Bold';
+  src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans:ExtraBold';
+  src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans:Medium';
+  src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans:Regular';
+  src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans:Bold';
+  src: url('https://static.figma.com/font/PlusJakartaSans_wght__2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans:ExtraBold';
+  src: url('https://static.figma.com/font/PlusJakartaSans_wght__2') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans:Regular';
+  src: url('https://static.figma.com/font/PlusJakartaSans_wght__2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans:SemiBold';
+  src: url('https://static.figma.com/font/PlusJakartaSans_wght__2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto Condensed:Bold';
+  src: url('https://static.figma.com/font/RobotoCondensed_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Design tokens (Figma variables) */
+@theme {
+  --color-cream: #fffaee;
+  --color-primary: #1a4a40;
+  --color-primary-edge: #102f28;
+  --color-on-primary: #ddeadf;
+  --color-forest: #173f33;
+  --color-forest-edge: #0e2a22;
+  --color-ink: #263632;
+  --color-ink-strong: #16211d;
+  --color-ink-deep: #1f3830;
+  --color-muted: #46564f;
+  --color-subtle: #3b4c47;
+  --color-mint: #d1e0d5;
+  --color-mint-selected: #cde3d3;
+  --color-mint-soft: #d3e1d5;
+  --color-field-filled: #edf2ea;
+  --color-field-border: rgba(59, 76, 71, 0.3);
+  --color-border: #d5dad3;
+  --color-border-soft: #c9d1c8;
+  --color-border-card: #dae0d8;
+  --color-terracotta: #c96e4b;
+  --color-required: #b5502f;
+  --color-gold: #e5b53b;
+  --color-gold-deep: #e0a935;
+  --color-badge: #f5c542;
+  --color-slate: #0f172a;
+  --color-nav-muted: #454e59;
+  --color-nav-label: #999ea4;
+  --color-placeholder: #868c93;
+  --color-event-tag: #bde3d2;
+  --color-paper: #faf7f0;
+
+  --color-selected: #cde3d3;
+  --color-selected-border: #1a4a40;
+  --color-pressed: #d1e0d5;
+
+  /* Type scale. --text-scale is set per text-size mode (regular / medium / large). */
+  --text-h1: calc(32px * var(--text-scale, 1));
+  --text-h2: calc(24px * var(--text-scale, 1));
+  --text-h3: calc(21px * var(--text-scale, 1));
+  --text-h4: calc(20px * var(--text-scale, 1));
+  --text-label: calc(18px * var(--text-scale, 1));
+  --text-body: calc(16px * var(--text-scale, 1));
+
+  --shadow-edge-primary: 0px 4px 0px 0px #102f28, 0px 10px 18px 0px rgba(38, 54, 50, 0.18);
+}
+
+/* Typefaces. Gelica (Semi Bold / Medium Italic) and Menlo could not be resolved for this Make file;
+   they fall back to Fraunces and the system monospace stack under their own family names. */
+@utility font-gelica {
+  font-family: 'Gelica', 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-style: normal;
+}
+@utility font-gelica-italic {
+  font-family: 'Gelica', 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+}
+@utility font-dm-bold {
+  font-family: 'DM Sans:Bold', sans-serif;
+  font-weight: 700;
+  font-variation-settings: 'opsz' 14;
+}
+@utility font-dm-extrabold {
+  font-family: 'DM Sans:ExtraBold', sans-serif;
+  font-weight: 800;
+  font-variation-settings: 'opsz' 14;
+}
+@utility font-dm-medium {
+  font-family: 'DM Sans:Medium', sans-serif;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 14;
+}
+@utility font-dm-regular {
+  font-family: 'DM Sans:Regular', sans-serif;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 14;
+}
+@utility font-pj-bold {
+  font-family: 'Plus Jakarta Sans:Bold', sans-serif;
+  font-weight: 700;
+}
+@utility font-pj-extrabold {
+  font-family: 'Plus Jakarta Sans:ExtraBold', sans-serif;
+  font-weight: 800;
+}
+@utility font-pj-semibold {
+  font-family: 'Plus Jakarta Sans:SemiBold', sans-serif;
+  font-weight: 600;
+}
+@utility font-pj-regular {
+  font-family: 'Plus Jakarta Sans:Regular', sans-serif;
+  font-weight: 400;
+}
+@utility font-roboto-condensed-bold {
+  font-family: 'Roboto Condensed:Bold', sans-serif;
+  font-weight: 700;
+}
+@utility font-mono-menlo {
+  font-family: Menlo, ui-monospace, SFMono-Regular, monospace;
+  font-weight: 400;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Text size variable modes */
+:root,
+[data-text-size='regular'] {
+  --text-scale: 1;
+}
+[data-text-size='medium'] {
+  --text-scale: 1.125;
+}
+[data-text-size='large'] {
+  --text-scale: 1.25;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--color-cream);
+  }
+  body {
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Splash logo petals: 2s timeline from the Figma motion data. */
+@keyframes petal-a { 0%, 30.14% { opacity: 0 } 47.1%, 100% { opacity: 1 } }
+@keyframes petal-b { 0%, 44.26% { opacity: 0 } 61.22%, 100% { opacity: 1 } }
+@keyframes petal-c { 0% { opacity: 0 } 16.96%, 100% { opacity: 1 } }
+@keyframes petal-d { 0%, 14.5% { opacity: 0 } 31.45%, 100% { opacity: 1 } }
+@keyframes wordmark { 0%, 56.63% { opacity: 0 } 90.26%, 100% { opacity: 1 } }
+.anim-petal-a { animation: petal-a 2s cubic-bezier(0.5, 0, 0.5, 1) both; }
+.anim-petal-b { animation: petal-b 2s cubic-bezier(0.5, 0, 0.5, 1) both; }
+.anim-petal-c { animation: petal-c 2s cubic-bezier(0.5, 0, 0.5, 1) both; }
+.anim-petal-d { animation: petal-d 2s cubic-bezier(0.5, 0, 0.5, 1) both; }
+.anim-wordmark { animation: wordmark 2s cubic-bezier(0.5, 0, 0.5, 1) both; }
+
+/* Opacity only: a transform here would trap position:fixed children (nav, dock, footers). */
+@keyframes screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-screen-in { animation: screen-in 220ms ease-out both; }
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-sheet-up { animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-fade-in { animation: fade-in 200ms ease-out both; }
+/* Exit mirrors the entrance. */
+.anim-sheet-down { animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) reverse both; }
+.anim-fade-out { animation: fade-in 260ms ease-out reverse both; }
+
+@keyframes orb-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.anim-orb-pulse { animation: orb-pulse 1.8s ease-in-out infinite; }
+
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.anim-caret { animation: caret-blink 1s step-end infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-petal-a, .anim-petal-b, .anim-petal-c, .anim-petal-d, .anim-wordmark,
+  .anim-screen-in, .anim-sheet-up, .anim-fade-in, .anim-sheet-down, .anim-fade-out, .anim-orb-pulse, .anim-caret {
+    animation: none;
+  }
+}
