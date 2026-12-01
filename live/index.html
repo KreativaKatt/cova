@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cova Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600;700&display=swap">
+<style>
+:root{--sage:#DDEADF;--deep:#1A4A40;--char:#263632;--terra:#C96E4B;--gold:#E0A935;--cream:#FAF7F0;--paper:#FFFFFF;--line:#D3DDD4;--mut:#52625C;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sage);color:var(--char);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.stage{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{position:relative;width:min(100%,410px);height:min(860px,calc(100dvh - 32px));min-height:560px;background:var(--cream);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(26,74,64,.2);font-size:18px;line-height:1.4}
+.app.big{font-size:21px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px 20px;background:var(--cream)}
+.topbar .logo{height:30px;width:auto;display:block}
+.human{display:flex;align-items:center;gap:6px;border:2px solid var(--deep);background:var(--paper);color:var(--deep);border-radius:999px;padding:7px 13px;font-weight:700;font-size:.78em;min-height:40px}
+.human svg{width:18px;height:18px}
+#screen{flex:1;overflow-y:auto;padding:6px 20px 22px;outline:none;scroll-behavior:smooth}
+h1,h2,h3,p{margin:0}
+h1{font-family:Lora,Georgia,serif;font-weight:700;font-size:1.55em;line-height:1.18;color:var(--deep);text-wrap:balance}
+h2{font-family:Lora,Georgia,serif;font-weight:600;font-size:1.15em;color:var(--deep);margin-bottom:10px}
+h3{font-size:1em;font-weight:700}
+.eyebrow{font-size:.8em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.mut{color:var(--mut)}
+.small{font-size:.82em}
+.stack>*+*{margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:14px 20px;border:2px solid var(--deep);background:var(--deep);color:var(--cream);border-radius:16px;font-weight:700;text-align:center}
+.btn{text-decoration:none}.btn.ghost{background:var(--paper);color:var(--deep)}
+.btn.terra{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:22px;height:22px;flex:none}
+.link{background:none;border:0;color:var(--deep);text-decoration:underline;font-weight:700;padding:10px 4px;min-height:44px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px}
+.row{display:flex;gap:12px;align-items:center}
+.row.sb{justify-content:space-between}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:112px;text-align:left;font-weight:700}
+.tile .ib{width:44px;height:44px;border-radius:14px;background:var(--sage);display:grid;place-items:center;color:var(--deep)}
+.tile svg{width:26px;height:26px}
+.tag{display:inline-block;background:var(--gold);color:var(--char);border-radius:999px;padding:2px 10px;font-size:.7em;font-weight:700;letter-spacing:.03em}
+.tag.g{background:var(--sage)}
+.ask{display:flex;align-items:center;gap:10px;margin:0 16px 10px;padding:6px 8px 6px 18px;min-height:58px;background:var(--paper);border:2px solid var(--deep);border-radius:999px;color:var(--mut);text-align:left;width:calc(100% - 32px)}
+.ask>span:first-child{flex:1}
+.ask .mb svg{width:24px;height:24px}.ask .mb{flex:none;width:44px;height:44px;border-radius:50%;background:var(--deep);color:var(--cream);display:grid;place-items:center}
+.dock{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:var(--paper);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.dock button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:.72em;font-weight:700;color:var(--mut);min-height:56px}
+.dock button svg{width:26px;height:26px}
+.dock button.on{color:var(--deep)}
+.dock button.on svg{stroke-width:2.4}
+.dock .mid{margin-top:-26px;color:var(--deep)}
+.dock .mid .orb{width:64px;height:64px;border-radius:50%;background:var(--deep);display:grid;place-items:center;border:4px solid var(--paper);box-shadow:0 6px 16px rgba(26,74,64,.3)}
+.dock .mid .orb{color:var(--cream)}.dock .mid .orb svg{width:30px;height:30px;stroke:none}
+.chat{display:flex;flex-direction:column;gap:12px;padding-bottom:6px}
+.msg{max-width:88%;padding:13px 16px;border-radius:20px;white-space:pre-wrap}
+.msg.c{background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.m{background:var(--deep);color:var(--cream);border-bottom-right-radius:6px;align-self:flex-end}
+.who{display:flex;align-items:center;gap:6px;font-size:.75em;font-weight:700;color:var(--mut);margin-bottom:4px}
+.who svg{width:16px;height:16px;color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chip{border:2px solid var(--deep);background:var(--paper);color:var(--deep);border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
+.typing{display:flex;gap:5px;padding:16px 18px}
+.typing i{width:9px;height:9px;border-radius:50%;background:var(--deep);opacity:.35;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:1;transform:translateY(-3px)}}
+.compose{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--cream);border-top:1px solid var(--line)}
+.compose input{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:12px 16px;background:var(--paper);min-height:52px}
+.compose input:focus,.zip:focus{outline:3px solid var(--gold);border-color:var(--deep)}
+.round{width:52px;height:52px;border-radius:50%;border:2px solid var(--deep);background:var(--paper);color:var(--deep);display:grid;place-items:center;flex:none}
+.round.fill{background:var(--deep);color:var(--cream)}
+.round.live{background:var(--terra);border-color:var(--terra);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(201,110,75,.25)}}
+.round svg{width:24px;height:24px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.prog i{display:block;height:100%;background:var(--terra);border-radius:99px;transition:width .3s}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:15px 16px;min-height:60px;font-weight:500}
+.opt .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.opt.rad .bx{border-radius:50%}
+.opt.sel{border-color:var(--deep);background:var(--sage)}
+.opt.sel .bx{background:var(--deep);border-color:var(--deep);color:#fff}
+.opt .bx svg{width:16px;height:16px;opacity:0}
+.opt.sel .bx svg{opacity:1}
+.zip{width:100%;border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:1.3em;letter-spacing:.12em;background:var(--paper)}
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--deep);font-weight:700;padding:8px 0;min-height:44px}
+.back svg{width:20px;height:20px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--deep);min-height:36px;display:flex;align-items:center}
+details ul{margin:8px 0 0;padding-left:20px}
+details li{margin-bottom:4px}
+.ck{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:56px}
+.ck .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--deep);flex:none;display:grid;place-items:center;margin-top:1px}
+.ck .bx svg{width:16px;height:16px;opacity:0}
+.ck.on .bx{background:var(--deep);color:#fff}
+.ck.on .bx svg{opacity:1}
+.ck.on span{text-decoration:line-through;color:var(--mut)}
+.sw{position:relative;width:56px;height:32px;border-radius:99px;background:var(--line);border:0;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--deep)}.sw.on::after{transform:translateX(24px)}
+.sms{background:var(--sage);border-radius:20px 20px 20px 6px;padding:14px 16px;white-space:pre-wrap;font-size:.95em}
+.scrim{position:absolute;inset:0;background:rgba(38,54,50,.5);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--cream);width:100%;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+.toast{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--char);color:#fff;padding:12px 18px;border-radius:14px;font-size:.85em;z-index:9;max-width:88%;text-align:center}
+.note{background:#FFF6DD;border:1px solid #EBD28F;border-radius:14px;padding:12px 14px;font-size:.82em}
+.hero{background:var(--deep);color:var(--cream);border-radius:24px;padding:22px 20px}
+.hero h1{color:var(--cream)}
+.hero .gold{color:var(--gold)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--terra)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:440px){.stage{padding-block:0;padding-left:0;padding-right:0}.app{width:100%;height:100dvh;border-radius:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="stage"><main class="app" id="app" aria-label="Cova prototype">
+  <header class="topbar"><svg class="logo" viewBox="0 0 547.18 180.41" role="img" aria-label="Cova"><path d="M1514.88 1636.28C1514.48 1648.89 1510.34 1657.31 1502.49 1642.64C1502.24 1642.19 1501.8 1641.49 1501.47 1641.1C1489.7 1626.91 1457.67 1605.96 1462.94 1571.09C1463.12 1568.47 1464.73 1563.52 1467.06 1566.51C1467.43 1566.97 1467.68 1567.51 1467.86 1568.06C1480.65 1606.87 1515.3 1596.64 1514.99 1635.36C1514.98 1635.67 1514.89 1635.97 1514.88 1636.28Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1508.21 1649.94C1508.46 1650.05 1508.71 1650.13 1508.97 1650.18L1508.21 1649.94Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1416.59 1636.28C1416.99 1648.89 1421.14 1657.31 1428.99 1642.64C1429.23 1642.19 1429.68 1641.49 1430 1641.1C1441.78 1626.91 1473.8 1605.96 1468.53 1571.09C1468.35 1568.47 1466.74 1563.52 1464.41 1566.51C1464.05 1566.97 1463.79 1567.51 1463.61 1568.06C1450.82 1606.87 1416.17 1596.64 1416.49 1635.36C1416.49 1635.67 1416.59 1635.97 1416.59 1636.28Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1389.6 1609.43C1376.99 1609.03 1368.57 1604.89 1383.24 1597.04C1383.69 1596.8 1384.39 1596.35 1384.78 1596.02C1398.98 1584.25 1419.92 1552.22 1454.79 1557.5C1457.41 1557.67 1462.36 1559.28 1459.38 1561.62C1458.91 1561.98 1458.37 1562.23 1457.82 1562.41C1419.01 1575.2 1429.25 1609.85 1390.52 1609.54C1390.22 1609.53 1389.91 1609.44 1389.6 1609.43Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1375.95 1602.76C1375.83 1603.01 1375.76 1603.26 1375.7 1603.52L1375.95 1602.76Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1389.6 1511.14C1376.99 1511.54 1368.57 1515.68 1383.24 1523.53C1383.69 1523.77 1384.39 1524.22 1384.78 1524.55C1398.98 1536.32 1419.92 1568.35 1454.79 1563.07C1457.41 1562.9 1462.36 1561.29 1459.38 1558.95C1458.91 1558.59 1458.37 1558.34 1457.82 1558.16C1419.01 1545.37 1429.25 1510.72 1390.52 1511.03C1390.22 1511.04 1389.91 1511.13 1389.6 1511.14Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1416.43 1484.11C1416.83 1471.5 1420.98 1463.08 1428.83 1477.75C1429.07 1478.2 1429.52 1478.9 1429.84 1479.29C1441.62 1493.49 1473.64 1514.43 1468.37 1549.3C1468.19 1551.92 1466.58 1556.88 1464.25 1553.89C1463.89 1553.43 1463.63 1552.89 1463.45 1552.33C1450.66 1513.52 1416.01 1523.76 1416.33 1485.04C1416.33 1484.73 1416.43 1484.42 1416.43 1484.11Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1423.1 1470.46C1422.85 1470.35 1422.6 1470.27 1422.34 1470.22L1423.1 1470.46Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1514.72 1484.11C1514.32 1471.5 1510.18 1463.08 1502.33 1477.75C1502.08 1478.2 1501.64 1478.9 1501.31 1479.29C1489.54 1493.49 1457.51 1514.43 1462.78 1549.3C1462.96 1551.92 1464.57 1556.88 1466.9 1553.89C1467.27 1553.43 1467.52 1552.89 1467.7 1552.33C1480.49 1513.52 1515.14 1523.76 1514.83 1485.04C1514.82 1484.73 1514.73 1484.42 1514.72 1484.11Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1541.75 1510.96C1554.36 1511.36 1562.79 1515.5 1548.12 1523.35C1547.67 1523.6 1546.97 1524.04 1546.57 1524.37C1532.38 1536.14 1511.43 1568.17 1476.57 1562.9C1473.94 1562.72 1468.99 1561.11 1471.98 1558.78C1472.44 1558.41 1472.98 1558.16 1473.54 1557.98C1512.34 1545.19 1502.11 1510.54 1540.83 1510.85C1541.14 1510.86 1541.45 1510.95 1541.75 1510.96Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1555.41 1517.63C1555.52 1517.38 1555.6 1517.13 1555.65 1516.87L1555.41 1517.63Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1541.75 1609.25C1554.36 1608.85 1562.79 1604.71 1548.12 1596.86C1547.67 1596.62 1546.97 1596.17 1546.57 1595.84C1532.38 1584.07 1511.43 1552.04 1476.57 1557.32C1473.94 1557.49 1468.99 1559.1 1471.98 1561.44C1472.44 1561.8 1472.98 1562.05 1473.54 1562.23C1512.34 1575.02 1502.11 1609.67 1540.83 1609.36C1541.14 1609.36 1541.45 1609.26 1541.75 1609.25Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1725.84 1538.15C1748.05 1538.15 1767.89 1554.28 1767.89 1582.74C1767.89 1611.19 1749.35 1623.19 1726.9 1623.19C1701.77 1623.19 1685.67 1605.6 1685.67 1581.28C1685.67 1556.96 1702.58 1538.15 1725.84 1538.15L1725.84 1538.15ZM1706.49 1574.63C1706.49 1581.68 1707.54 1590.92 1711.12 1598.22C1715.68 1607.3 1723 1610.95 1729.67 1610.95C1739.18 1610.95 1747.88 1604.14 1747.88 1587.6C1747.88 1579.09 1745.69 1569.28 1742.19 1562.31C1737.47 1553.23 1730.72 1548.77 1724.05 1548.77C1714.54 1548.77 1706.49 1556.87 1706.49 1574.63Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1892 1573.16C1892.89 1572.51 1893.71 1571.22 1893.71 1566.11C1893.71 1555.65 1889.31 1547.22 1878.58 1547.22C1869.88 1547.22 1865.81 1553.87 1864.02 1561.33C1863.05 1565.3 1861.42 1567.89 1856.95 1567.89C1852.47 1567.89 1847.35 1564.65 1847.35 1557.52C1847.35 1548.19 1858.9 1538.06 1878.82 1538.06C1899.81 1538.06 1913.39 1549.66 1913.39 1570.65C1913.39 1581.19 1912.49 1593.67 1912.49 1601.05C1912.49 1604.62 1913.63 1608.02 1917.21 1608.02C1919.16 1608.02 1919.97 1607.37 1921.2 1607.37C1921.85 1607.37 1922.66 1608.26 1922.66 1610.13C1922.66 1617.1 1916.15 1622.78 1908.02 1622.78C1901.11 1622.78 1896.55 1620.18 1894.11 1614.27C1893.79 1613.54 1893.3 1612.89 1892.73 1612.89C1892.16 1612.89 1891.51 1613.86 1890.86 1614.51C1885.58 1619.62 1876.79 1623.51 1867.52 1623.51C1853.78 1623.51 1843.04 1616.29 1843.04 1603.32C1843.04 1590.35 1852.31 1582.32 1866.71 1578.03C1877.28 1575.03 1890.05 1574.54 1892 1573.16H1892ZM1892.24 1583.54C1885.49 1583.54 1880.04 1584.19 1875.41 1585.65C1866.79 1588.48 1862.97 1594.16 1862.97 1599.91C1862.97 1606.64 1868.01 1610.53 1875 1610.53C1886.06 1610.53 1893.79 1602.27 1893.79 1589.86C1893.79 1585 1893.3 1583.54 1892.25 1583.54H1892.24Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1840.49 1549.95C1840.49 1552.07 1839.82 1554.86 1837.74 1559.52C1832.79 1571.62 1823.53 1597.72 1822.22 1601.03C1819.53 1607.76 1817.58 1613.53 1813.92 1617.9C1811.73 1620.49 1806.45 1622.61 1802.85 1622.61C1798.22 1622.61 1797.32 1620.08 1795.22 1614.75L1777.57 1571.21C1774.22 1563.01 1770.25 1553.44 1766.02 1549.97C1763.99 1548.1 1761.96 1546.48 1761.96 1543.64C1761.96 1541.12 1763.58 1539.43 1766.75 1539.43C1770.81 1539.43 1774.23 1539.84 1778.38 1539.84C1782.54 1539.84 1787.8 1539.43 1792.03 1539.43C1795.22 1539.43 1797.32 1540.16 1797.32 1544.05C1797.32 1546.89 1792.53 1548.67 1792.53 1553.28C1792.53 1556.37 1793.99 1561.08 1800.1 1576.64C1805.45 1590.33 1808.88 1599.25 1810.01 1599.25C1811.55 1599.25 1815.3 1588.8 1820.18 1573.49C1821.24 1570.24 1822.09 1567.57 1822.74 1565.37C1823.03 1564.19 1823.43 1561.65 1822.97 1559.82C1822.35 1557.37 1820.93 1555.54 1818.44 1555.67C1816.54 1555.76 1815.77 1556.48 1814.6 1556.55C1813.97 1556.57 1813.13 1555.65 1813.04 1553.67C1812.68 1546.21 1818.71 1539.84 1826.62 1539.46C1831.84 1539.21 1835.75 1540.7 1838.48 1544.27C1839.52 1545.62 1840.25 1547.25 1840.44 1548.95C1840.47 1549.27 1840.49 1549.6 1840.49 1549.95H1840.49Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/><path d="M1680.22 1584.56C1679.56 1607.64 1655.38 1622.04 1633.77 1621.79C1597.36 1622.83 1575.76 1587.84 1581.57 1553.57C1585.48 1520.02 1618 1496.58 1651.3 1509.42C1661.88 1513.8 1673.68 1522.36 1675.95 1533.01C1677.42 1539.48 1673.92 1547.26 1667.06 1548.85C1658.75 1551.13 1646.96 1546.75 1645.59 1538.16C1645.12 1535.73 1645.57 1533.12 1646.75 1530.96C1648.11 1528.42 1650.73 1525.97 1648.8 1523.06C1644.69 1517.37 1637.44 1516.4 1630.97 1517.26C1600.23 1521.72 1598.22 1570.3 1614.26 1589.92C1628.68 1610.01 1660.8 1607.7 1672.35 1585.96C1674.08 1582.48 1678.73 1577.6 1680.17 1584.19L1680.22 1584.56V1584.56Z" transform="matrix(1,0,0,1,-1375.4806,-1469.9906)" fill="#1A4A40"/></svg><button class="human" data-act="human" aria-label="Talk to a person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Talk to a person</button></header>
+  <section id="screen" tabindex="-1"></section>
+  <div id="askslot"></div>
+  <nav class="dock" aria-label="Main">
+    <button data-act="go" data-v="home" id="d-home"></button>
+    <button data-act="go" data-v="plan" id="d-plan"></button>
+    <button class="mid" data-act="go" data-v="chat" aria-label="Ask Cova"><span class="orb"><svg viewBox="33.41 0.00 206.81 206.77" aria-hidden="true"><path d="M504.867 414.863C504.414 429.37 499.655 439.06 490.639 422.183C490.362 421.663 489.845 420.858 489.471 420.406C475.951 404.076 439.186 379.975 445.237 339.86C445.434 336.845 447.29 331.146 449.968 334.584C450.382 335.116 450.673 335.736 450.884 336.376C465.571 381.025 505.347 369.247 504.991 413.8C504.988 414.156 504.878 414.508 504.867 414.863Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M497.207 430.57C497.494 430.701 497.78 430.79 498.082 430.851L497.207 430.57Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M392.021 414.863C392.473 429.37 397.233 439.06 406.249 422.183C406.525 421.663 407.042 420.858 407.417 420.406C420.937 404.076 457.701 379.975 451.651 339.86C451.454 336.845 449.597 331.146 446.92 334.584C446.505 335.116 446.215 335.736 446.004 336.376C431.317 381.025 391.541 369.247 391.897 413.8C391.9 414.156 392.01 414.508 392.021 414.863Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M361.183 384.243C346.676 383.79 336.986 379.03 353.864 370.015C354.383 369.738 355.189 369.221 355.64 368.847C371.97 355.327 396.071 318.561 436.186 324.612C439.201 324.809 444.9 326.666 441.462 329.343C440.93 329.757 440.31 330.048 439.67 330.259C395.021 344.946 406.799 384.723 362.246 384.367C361.891 384.364 361.538 384.254 361.183 384.243Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M345.476 376.586C345.345 376.873 345.257 377.16 345.195 377.461L345.476 376.586Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M361.183 271.4C346.676 271.852 336.986 276.612 353.864 285.628C354.383 285.905 355.189 286.421 355.64 286.796C371.97 300.316 396.071 337.081 436.186 331.031C439.201 330.833 444.9 328.977 441.462 326.3C440.93 325.885 440.31 325.595 439.67 325.384C395.021 310.697 406.799 270.92 362.246 271.276C361.891 271.279 361.538 271.389 361.183 271.4Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M391.814 240.582C392.266 226.075 397.026 216.384 406.042 233.262C406.318 233.781 406.835 234.587 407.21 235.039C420.73 251.368 457.494 275.469 451.444 315.584C451.247 318.6 449.39 324.299 446.713 320.861C446.298 320.329 446.008 319.709 445.797 319.069C431.11 274.42 391.334 286.198 391.69 241.644C391.693 241.289 391.803 240.937 391.814 240.582Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M399.472 224.874C399.185 224.744 398.899 224.655 398.598 224.594L399.472 224.874Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M504.66 240.582C504.207 226.075 499.447 216.384 490.432 233.262C490.155 233.781 489.638 234.587 489.264 235.039C475.744 251.368 438.979 275.469 445.03 315.584C445.227 318.6 447.083 324.299 449.761 320.861C450.175 320.329 450.466 319.709 450.677 319.069C465.363 274.42 505.14 286.198 504.784 241.644C504.781 241.289 504.671 240.937 504.66 240.582Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M535.499 271.204C550.007 271.657 559.697 276.417 542.819 285.432C542.3 285.709 541.494 286.226 541.042 286.601C524.713 300.121 500.612 336.886 460.497 330.835C457.481 330.638 451.782 328.782 455.221 326.104C455.752 325.69 456.373 325.4 457.013 325.189C501.661 310.502 489.883 270.724 534.437 271.081C534.792 271.084 535.144 271.194 535.499 271.204Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M551.207 278.859C551.337 278.572 551.426 278.286 551.487 277.984L551.207 278.859Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M535.499 384.048C550.007 383.595 559.697 378.835 542.819 369.82C542.3 369.543 541.494 369.026 541.042 368.651C524.713 355.131 500.612 318.366 460.497 324.417C457.481 324.614 451.782 326.47 455.221 329.147C455.752 329.562 456.373 329.853 457.013 330.064C501.661 344.75 489.883 384.528 534.437 384.171C534.792 384.168 535.144 384.058 535.499 384.048Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/></svg></span></button>
+    <button data-act="go" data-v="savings" id="d-savings"></button>
+    <button data-act="go" data-v="prefs" id="d-prefs"></button>
+  </nav>
+  <div id="overlay"></div>
+</main></div>
+
+<script>
+(function(){
+var LS='cova-proto-v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var I=function(d,extra){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
+var IC={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ plan:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+ save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ pref:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+ send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+ food:'<path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+ pill:'<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9 7.6l5.4 7.8" />',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+};
+var ico=function(n){return I(IC[n])};
+var MARK='<svg viewBox="33.41 0.00 206.81 206.77" aria-hidden="true"><path d="M504.867 414.863C504.414 429.37 499.655 439.06 490.639 422.183C490.362 421.663 489.845 420.858 489.471 420.406C475.951 404.076 439.186 379.975 445.237 339.86C445.434 336.845 447.29 331.146 449.968 334.584C450.382 335.116 450.673 335.736 450.884 336.376C465.571 381.025 505.347 369.247 504.991 413.8C504.988 414.156 504.878 414.508 504.867 414.863Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M497.207 430.57C497.494 430.701 497.78 430.79 498.082 430.851L497.207 430.57Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M392.021 414.863C392.473 429.37 397.233 439.06 406.249 422.183C406.525 421.663 407.042 420.858 407.417 420.406C420.937 404.076 457.701 379.975 451.651 339.86C451.454 336.845 449.597 331.146 446.92 334.584C446.505 335.116 446.215 335.736 446.004 336.376C431.317 381.025 391.541 369.247 391.897 413.8C391.9 414.156 392.01 414.508 392.021 414.863Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M361.183 384.243C346.676 383.79 336.986 379.03 353.864 370.015C354.383 369.738 355.189 369.221 355.64 368.847C371.97 355.327 396.071 318.561 436.186 324.612C439.201 324.809 444.9 326.666 441.462 329.343C440.93 329.757 440.31 330.048 439.67 330.259C395.021 344.946 406.799 384.723 362.246 384.367C361.891 384.364 361.538 384.254 361.183 384.243Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M345.476 376.586C345.345 376.873 345.257 377.16 345.195 377.461L345.476 376.586Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M361.183 271.4C346.676 271.852 336.986 276.612 353.864 285.628C354.383 285.905 355.189 286.421 355.64 286.796C371.97 300.316 396.071 337.081 436.186 331.031C439.201 330.833 444.9 328.977 441.462 326.3C440.93 325.885 440.31 325.595 439.67 325.384C395.021 310.697 406.799 270.92 362.246 271.276C361.891 271.279 361.538 271.389 361.183 271.4Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M391.814 240.582C392.266 226.075 397.026 216.384 406.042 233.262C406.318 233.781 406.835 234.587 407.21 235.039C420.73 251.368 457.494 275.469 451.444 315.584C451.247 318.6 449.39 324.299 446.713 320.861C446.298 320.329 446.008 319.709 445.797 319.069C431.11 274.42 391.334 286.198 391.69 241.644C391.693 241.289 391.803 240.937 391.814 240.582Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M399.472 224.874C399.185 224.744 398.899 224.655 398.598 224.594L399.472 224.874Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M504.66 240.582C504.207 226.075 499.447 216.384 490.432 233.262C490.155 233.781 489.638 234.587 489.264 235.039C475.744 251.368 438.979 275.469 445.03 315.584C445.227 318.6 447.083 324.299 449.761 320.861C450.175 320.329 450.466 319.709 450.677 319.069C465.363 274.42 505.14 286.198 504.784 241.644C504.781 241.289 504.671 240.937 504.66 240.582Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M535.499 271.204C550.007 271.657 559.697 276.417 542.819 285.432C542.3 285.709 541.494 286.226 541.042 286.601C524.713 300.121 500.612 336.886 460.497 330.835C457.481 330.638 451.782 328.782 455.221 326.104C455.752 325.69 456.373 325.4 457.013 325.189C501.661 310.502 489.883 270.724 534.437 271.081C534.792 271.084 535.144 271.194 535.499 271.204Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M551.207 278.859C551.337 278.572 551.426 278.286 551.487 277.984L551.207 278.859Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/><path d="M535.499 384.048C550.007 383.595 559.697 378.835 542.819 369.82C542.3 369.543 541.494 369.026 541.042 368.651C524.713 355.131 500.612 318.366 460.497 324.417C457.481 324.614 451.782 326.47 455.221 329.147C455.752 329.562 456.373 329.853 457.013 330.064C501.661 344.75 489.883 384.528 534.437 384.171C534.792 384.168 535.144 384.058 535.499 384.048Z" transform="matrix(1,0,0,1,-311.5273,-224.3359)" fill="currentColor"/></svg>';
+
+/* ---------- data (sample content for the prototype; verify before launch) ---------- */
+var BEN={
+ snap:{cat:'food',title:'Food assistance (SNAP)',blurb:'Monthly help paying for groceries.',docs:['Photo ID','Proof of where you live','Recent income information (like a Social Security letter)','Names and birthdates of people in your home'],online:'https://epass.nc.gov',mail:true,call:true,
+  elig:function(s){return has(s,'food')&&s.income!=='comfortable'},
+  why:function(s){return ['You asked about food help.',incWhy(s)]}},
+ pantry:{cat:'food',title:'Food pantries near you',blurb:'Groceries you can pick up locally, often without an application.',docs:['A bag or box to carry food','ID if the pantry asks (many do not)','Your ZIP code'],online:null,mail:false,call:true,
+  elig:function(s){return has(s,'food')},
+  why:function(s){return ['You asked about food help.','Pantries are listed by your ZIP code, '+s.zip+'.']}},
+ lunch:{cat:'food',title:'Senior center lunch programs',blurb:'A hot midday meal and time with neighbors.',docs:['Your name and phone number','Any food needs or allergies to mention'],online:null,mail:false,call:true,
+  elig:function(s){return has(s,'food')&&s.age!=='u60'},
+  why:function(s){return ['You asked about food help.','These programs are usually for adults 60 and older.']}},
+ extra:{cat:'medicine',title:'Extra Help with Medicare drug costs',blurb:'A federal program that can lower what you pay for prescriptions.',docs:['Medicare card','Photo ID','Income information','Bank or savings statements'],online:null,mail:true,call:true,
+  elig:function(s){return has(s,'medicine')&&s.medicare!=='no'&&s.income!=='comfortable'},
+  why:function(s){return ['You asked about medicine costs.',s.medicare==='yes'?'You told me you have Medicare.':'You were not sure about Medicare, so this is worth checking.',incWhy(s)]}},
+ msp:{cat:'medicine',title:'Medicare Savings Programs',blurb:'State programs that may help with Medicare premiums.',docs:['Medicare card','Photo ID','Income information','Proof of where you live'],online:'https://epass.nc.gov',mail:true,call:true,
+  elig:function(s){return has(s,'medicine')&&s.medicare!=='no'&&s.income!=='comfortable'},
+  why:function(s){return ['You asked about medicine costs.',s.medicare==='yes'?'You told me you have Medicare.':'You were not sure about Medicare, so this is worth checking.',incWhy(s)]}},
+ shiip:{cat:'medicine',title:'Free Medicare counseling (SHIIP)',blurb:'A trained person explains your Medicare choices, one on one.',docs:['Medicare card','List of your medicines','Your questions, written down'],online:null,mail:false,call:true,
+  elig:function(s){return has(s,'medicine')&&s.medicare!=='no'},
+  why:function(s){return ['You asked about medicine costs.','Counseling is a person, not an application. Good if the choices feel confusing.']}},
+ liheap:{cat:'bills',title:'Help with heating and cooling bills',blurb:'Energy assistance that may help with your utility bill.',docs:['A recent utility bill','Photo ID','Income information','Proof of where you live'],online:'https://epass.nc.gov',mail:true,call:true,
+  elig:function(s){return has(s,'bills')&&s.income!=='comfortable'},
+  why:function(s){return ['You asked about bills.',incWhy(s)]}},
+ life:{cat:'bills',title:'Lifeline phone and internet discount',blurb:'A monthly discount on phone or internet service.',docs:['Photo ID','Proof of income or another program you are in','Your current phone or internet provider'],online:null,mail:true,call:true,
+  elig:function(s){return has(s,'bills')&&s.income!=='comfortable'},
+  why:function(s){return ['You asked about bills.',incWhy(s)]}}
+};
+var EV=[
+ {id:'e1',cat:'events',title:'Medicare questions, over coffee',when:'Weekday morning (date to be confirmed)',where:'Senior center near 27610'},
+ {id:'e2',cat:'events',title:'Fresh produce and farmers market',when:'Saturday morning (date to be confirmed)',where:'Market near 27610'},
+ {id:'e3',cat:'events',title:'Phone and tablet help hour',when:'Weekday afternoon (date to be confirmed)',where:'Public library, Wake County'}
+];
+function has(s,n){return s.needs.indexOf(n)>-1}
+function incWhy(s){return s.income==='none'?'You skipped the money question, so check this one with the program.':'You told me money is '+({tight:'very tight',ok:'tight, but you get by'}[s.income]||'a concern')+'.'}
+
+/* ---------- state ---------- */
+var P={saved:[],ev:[],done:{},text:'std',voice:false,share:{saved:true,steps:true,zip:false}};
+try{var raw=JSON.parse(localStorage.getItem(LS)||'{}');for(var k in raw)P[k]=raw[k]}catch(e){}
+var persist=function(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+var S={screen:'home',needs:[],age:null,medicare:null,house:null,income:null,zip:'27610',qi:0,detail:null,sent:false,sheet:null,busy:false,
+ chat:[{f:'c',t:"Hi, I'm Cova, an AI assistant. I can help you find food, medicine and bill help, plus local events. A real person is always a call away.",chips:['Food','Medicine','Bills','Events']}]};
+
+/* ---------- helpers ---------- */
+function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;$('#app').appendChild(el);setTimeout(function(){el.remove()},3200)}
+function speak(t){if(!P.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+function greet(){var h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+function matches(){var o=[];for(var id in BEN){if(BEN[id].elig(S))o.push(id)}return o}
+function stepsList(){var a=['needs','age'];if(has(S,'medicine'))a.push('medicare');a.push('house','income','zip');return a}
+var Q={
+ needs:{q:'What would you like help with?',sub:'Pick as many as you like.',multi:true,opts:[['food','Food and groceries'],['medicine','Medicine and Medicare'],['bills','Everyday bills'],['events','Events near me']]},
+ age:{q:'How old are you?',sub:'This helps me show programs for your age.',opts:[['u60','Under 60'],['60s','60 to 69'],['70s','70 to 79'],['80p','80 or older']]},
+ medicare:{q:'Do you have Medicare?',opts:[['yes','Yes'],['no','No'],['unsure','I am not sure']]},
+ house:{q:'How many people live in your home?',opts:[['1','Just me'],['2','Two of us'],['3','Three or more']]},
+ income:{q:'How would you describe your money these days?',sub:'You can skip this. I will never show your answer to anyone.',opts:[['tight','Very tight'],['ok','Tight, but I get by'],['comfortable','Comfortable'],['none','I would rather not say']]},
+ zip:{q:'What is your ZIP code?',sub:'I use it to find help close to you.'}
+};
+var NAMES={food:'food',medicine:'medicine',bills:'bills',events:'events'};
+
+/* ---------- screens ---------- */
+function vHome(){
+ var s=P.saved.length;
+ return '<div class="stack">'+
+ '<div><p class="eyebrow">'+greet()+', Nonnie</p><h1>What can I help you find today?</h1></div>'+
+ '<div class="tiles">'+
+  [['food','Food','food'],['medicine','Medicine','pill'],['bills','Bills','bolt'],['events','Events','cal']].map(function(t){return '<button class="tile" data-act="need" data-v="'+t[0]+'"><span class="ib">'+ico(t[2])+'</span>'+t[1]+'</button>'}).join('')+
+ '</div>'+
+ (s?'<button class="card row sb" style="width:100%;text-align:left" data-act="go" data-v="plan"><span><b>You saved '+s+' '+(s>1?'things':'thing')+'.</b><br><span class="mut small">See your next steps</span></span><span style="color:var(--deep)">'+ico('plan')+'</span></button>':'')+
+ '<div><h2>Nearby this week <span class="tag">Sample</span></h2><div class="stack">'+EV.slice(0,2).map(evCard).join('')+'</div></div>'+
+ '<p class="mut small">Cova is an AI assistant. It points you to help. It never decides for you.</p>'+
+ '</div>';
+}
+function evCard(e){var sv=P.ev.indexOf(e.id)>-1;return '<div class="card"><h3>'+esc(e.title)+'</h3><p class="mut small" style="margin:4px 0 10px">'+esc(e.when)+'<br>'+esc(e.where)+'</p><button class="btn ghost" style="min-height:48px" data-act="evsave" data-v="'+e.id+'">'+(sv?ico('check')+'Saved':ico('save')+'Save this event')+'</button></div>'}
+function vChat(){
+ var h='<div class="chat" aria-live="polite">';
+ S.chat.forEach(function(m,i){
+  if(m.f==='m'){h+='<div class="msg m">'+esc(m.t)+'</div>';return}
+  h+='<div class="msg c"><div class="who">'+MARK+'Cova, AI assistant</div>'+esc(m.t)+'</div>';
+  if(i===S.chat.length-1&&!S.busy){
+   if(m.cta)h+='<button class="btn" data-act="'+m.cta.act+'">'+esc(m.cta.label)+'</button>';
+   if(m.chips)h+='<div class="chips">'+m.chips.map(function(c){return '<button class="chip" data-act="chip" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+  }
+ });
+ if(S.busy)h+='<div class="msg c typing" aria-label="Cova is typing"><i></i><i></i><i></i></div>';
+ return h+'</div>';
+}
+function vQuiz(){
+ var st=stepsList(),key=st[S.qi],q=Q[key],n=st.length;
+ var h='<div class="stack"><div><button class="back" data-act="qback">'+ico('back')+'Back</button><p class="mut small">Question '+(S.qi+1)+' of '+n+'</p><div class="prog"><i style="width:'+Math.round((S.qi+1)/n*100)+'%"></i></div></div>'+
+  '<div><h1>'+q.q+'</h1>'+(q.sub?'<p class="mut" style="margin-top:6px">'+q.sub+'</p>':'')+'</div>';
+ var ok=false;
+ if(key==='zip'){h+='<input class="zip" id="zipin" inputmode="numeric" maxlength="5" value="'+esc(S.zip)+'" aria-label="ZIP code">';ok=/^\d{5}$/.test(S.zip)}
+ else{h+='<div class="stack" style="margin-top:0">'+q.opts.map(function(o){
+   var sel=q.multi?has(S,o[0]):S[key]===o[0];if(sel)ok=true;
+   return '<button class="opt '+(q.multi?'':'rad ')+(sel?'sel':'')+'" data-act="qopt" data-v="'+o[0]+'" aria-pressed="'+sel+'"><span class="bx">'+ico('check')+'</span>'+o[1]+'</button>'}).join('')+'</div>'}
+ h+='<button class="btn" id="qnext" data-act="qnext"'+(ok?'':' disabled')+'>'+(S.qi===n-1?'Show what I may qualify for':'Next')+'</button>'+
+  '<button class="link" data-act="qstop" style="display:block;margin:0 auto">Stop for now</button></div>';
+ return h;
+}
+function benCard(id){
+ var b=BEN[id],sv=P.saved.indexOf(id)>-1;
+ return '<div class="card"><h3>'+b.title+'</h3><p class="mut" style="margin:4px 0 6px">'+b.blurb+'</p>'+
+ '<p class="small"><b>You may qualify.</b> Only the program can decide.</p>'+
+ '<details><summary>Why am I seeing this?</summary><ul>'+b.why(S).map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul></details>'+
+ '<div class="stack" style="margin-top:14px"><button class="btn" data-act="detail" data-v="'+id+'">What to bring and how to apply</button>'+
+ '<button class="btn ghost" data-act="save" data-v="'+id+'">'+(sv?ico('check')+'Saved':ico('save')+'Save for later')+'</button></div></div>';
+}
+function vResults(){
+ var m=matches(),h='<div class="stack"><div><p class="eyebrow">Your results</p><h1>Here is what you may qualify for</h1><p class="mut" style="margin-top:6px">Based on your answers for ZIP '+esc(S.zip)+'. Only each program can decide.</p></div>';
+ if(!m.length&&!has(S,'events'))h+='<div class="card"><h3>Nothing matched yet</h3><p class="mut">That is okay. A real person can look at your situation with you.</p><div style="height:12px"></div><button class="btn" data-act="human">Talk to a person</button></div>';
+ m.forEach(function(id){h+=benCard(id)});
+ if(has(S,'events')){h+='<div><h2>Events near you <span class="tag">Sample</span></h2><div class="stack">'+EV.map(evCard).join('')+'</div></div>'}
+ h+='<button class="btn terra" data-act="family">'+ico('users')+'Send these to Jodi</button><button class="link" data-act="restart" style="display:block;margin:0 auto">Start over</button></div>';
+ return h;
+}
+function vDetail(){
+ var id=S.detail,b=BEN[id],sv=P.saved.indexOf(id)>-1;
+ var done=b.docs.filter(function(d,i){return P.done[id+':'+i]}).length;
+ return '<div class="stack"><button class="back" data-act="back">'+ico('back')+'Back</button><div><span class="tag g">'+({food:'Food',medicine:'Medicine',bills:'Bills'}[b.cat])+'</span><h1 style="margin-top:8px">'+b.title+'</h1><p class="mut" style="margin-top:6px">'+b.blurb+'</p></div>'+
+ '<div class="note"><b>You may qualify.</b> Cova cannot approve anything. The program makes the decision.</div>'+
+ '<div><h2>What to bring <span class="mut small" style="font-family:inherit;font-weight:500">'+done+' of '+b.docs.length+' ready</span></h2><div class="stack" style="margin-top:0">'+
+ b.docs.map(function(d,i){var on=P.done[id+':'+i];return '<button class="ck '+(on?'on':'')+'" data-act="tick" data-v="'+id+':'+i+'" aria-pressed="'+!!on+'"><span class="bx">'+ico('check')+'</span><span>'+d+'</span></button>'}).join('')+'</div></div>'+
+ '<div><h2>How to apply</h2><div class="stack" style="margin-top:0">'+
+ (b.online?'<button class="btn" data-act="apply" data-v="online">'+ico('ext')+'Apply online</button>':'')+
+ (b.mail?'<button class="btn ghost" data-act="apply" data-v="mail">'+ico('mail')+'Apply by mail</button>':'')+
+ '<button class="btn ghost" data-act="human">'+ico('phone')+'Ask a person to help</button></div></div>'+
+ '<button class="btn '+(sv?'ghost':'terra')+'" data-act="save" data-v="'+id+'">'+(sv?ico('check')+'Saved to my plan':ico('save')+'Save to my plan')+'</button></div>';
+}
+function vPlan(){
+ if(!P.saved.length)return '<div class="stack"><div><p class="eyebrow">Plan</p><h1>Your next steps</h1></div><div class="card"><p>Nothing saved yet. Ask Cova what you may qualify for and save what looks useful.</p><div style="height:12px"></div><button class="btn" data-act="go" data-v="chat">Ask Cova</button></div></div>';
+ var h='<div class="stack"><div><p class="eyebrow">Plan</p><h1>Your next steps</h1><p class="mut" style="margin-top:6px">Go at your own pace. Nothing here is due today.</p></div>';
+ P.saved.forEach(function(id){var b=BEN[id],d=b.docs.filter(function(x,i){return P.done[id+':'+i]}).length,pc=Math.round(d/b.docs.length*100);
+  h+='<button class="card" style="width:100%;text-align:left" data-act="detail" data-v="'+id+'"><h3>'+b.title+'</h3><p class="mut small" style="margin-top:4px">'+d+' of '+b.docs.length+' things ready</p><div class="bar"><i style="width:'+pc+'%"></i></div></button>'});
+ h+='<button class="btn terra" data-act="family">'+ico('users')+'Send my plan to Jodi</button></div>';return h;
+}
+function vSavings(){
+ var h='<div class="stack"><div><p class="eyebrow">Savings</p><h1>Saved benefits and events</h1></div>';
+ if(!P.saved.length&&!P.ev.length)h+='<div class="card"><p>You have not saved anything yet.</p></div>';
+ P.saved.forEach(function(id){var b=BEN[id];h+='<div class="card"><h3>'+b.title+'</h3><p class="mut small" style="margin:4px 0 12px">'+b.blurb+'</p><div class="row"><button class="btn" style="min-height:48px" data-act="detail" data-v="'+id+'">Open</button><button class="btn ghost" style="min-height:48px" data-act="unsave" data-v="'+id+'">Remove</button></div></div>'});
+ P.ev.forEach(function(id){var e=EV.filter(function(x){return x.id===id})[0];if(!e)return;h+='<div class="card"><span class="tag">Sample</span><h3 style="margin-top:6px">'+e.title+'</h3><p class="mut small" style="margin:4px 0 12px">'+e.when+'<br>'+e.where+'</p><button class="btn ghost" style="min-height:48px" data-act="evsave" data-v="'+id+'">Remove</button></div>'});
+ return h+'</div>';
+}
+function famText(){
+ var t="Hi Jodi, it's Nonnie. I used Cova to look for help.";
+ if(P.share.saved&&P.saved.length)t+="\n\nI saved:\n"+P.saved.map(function(id){return '• '+BEN[id].title}).join("\n");
+ if(P.share.steps&&P.saved.length){var left=0;P.saved.forEach(function(id){BEN[id].docs.forEach(function(d,i){if(!P.done[id+':'+i])left++})});t+="\n\nStill to gather: "+left+" item"+(left===1?'':'s')+".";}
+ if(P.share.zip)t+="\n\nI'm in ZIP "+S.zip+".";
+ return t+"\n\nCan you help me go through these?";
+}
+function sw(k,label,sub){return '<div class="row sb"><div><b>'+label+'</b><br><span class="mut small">'+sub+'</span></div><button class="sw '+(P.share[k]?'on':'')+'" role="switch" aria-checked="'+P.share[k]+'" aria-label="'+label+'" data-act="share" data-v="'+k+'"></button></div>'}
+function vFamily(){
+ if(S.sent)return '<div class="stack"><div class="hero"><p class="eyebrow gold" style="color:var(--gold)">Sent</p><h1>Jodi has your summary</h1><p style="margin-top:8px">She can help you at your pace. You are still in charge of every step.</p></div><div class="sms">'+esc(famText())+'</div><p class="note">Prototype only. No text message was actually sent.</p><button class="btn" data-act="go" data-v="home">Back to home</button></div>';
+ return '<div class="stack"><button class="back" data-act="back">'+ico('back')+'Back</button><div><p class="eyebrow">Family</p><h1>Send to Jodi</h1><p class="mut" style="margin-top:6px">You choose what she sees. Your income and age are never shared.</p></div>'+
+ '<div class="card stack" style="margin-top:14px">'+sw('saved','Saved benefits','The names of what you saved')+sw('steps','Next steps','How many things are left to gather')+sw('zip','My ZIP code',S.zip)+'</div>'+
+ '<div><h2>Your text</h2><div class="sms">'+esc(famText())+'</div></div>'+
+ '<button class="btn terra" data-act="send">'+ico('send')+'Send text to Jodi</button><button class="btn ghost" data-act="copy">Copy the text instead</button></div>';
+}
+function vPrefs(){
+ return '<div class="stack"><div><p class="eyebrow">Preference</p><h1>Make Cova fit you</h1></div>'+
+ '<div class="card stack"><h3>Text size</h3><div class="row"><button class="opt rad '+(P.text==='std'?'sel':'')+'" data-act="text" data-v="std"><span class="bx">'+ico('check')+'</span>Standard</button><button class="opt rad '+(P.text==='big'?'sel':'')+'" data-act="text" data-v="big" style="font-size:1.15em"><span class="bx">'+ico('check')+'</span>Larger</button></div></div>'+
+ '<div class="card"><div class="row sb"><div><b>Read answers aloud</b><br><span class="mut small">Cova speaks its replies</span></div><button class="sw '+(P.voice?'on':'')+'" role="switch" aria-checked="'+P.voice+'" aria-label="Read answers aloud" data-act="voice"></button></div></div>'+
+ '<div class="card"><h3>Your AI assistant</h3><p class="mut small" style="margin-top:4px">Cova is an AI. It suggests where to look and never applies or decides for you. A person is always a call away.</p></div>'+
+ '<button class="btn ghost" data-act="reset">Clear my saved items</button></div>';
+}
+function vHuman(){
+ return '<div class="scrim" data-act="sheetx"><div class="sheet stack" role="dialog" aria-label="Talk to a person"><h1>Talk to a person</h1><p class="mut">A real person can help you with anything in Cova. You do not have to use the app.</p>'+
+ '<a class="btn" href="tel:0000000000">'+ico('phone')+'Call [phone number]</a><button class="btn ghost" data-act="callback">Ask for a call back</button><button class="link" data-act="sheetx" style="display:block;margin:0 auto">Not now</button></div></div>';
+}
+function vApply(kind){
+ var b=BEN[S.detail];
+ var body=kind==='online'
+  ?'<p>You are leaving Cova to apply on the program\'s own site. Cova does not apply for you. Your checklist stays here.</p><a class="btn" href="'+b.online+'" target="_blank" rel="noopener">Continue to the program site</a>'
+  :'<p>Applying by mail:</p><ol style="padding-left:22px;margin:0"><li>Ask the program for a paper form, or print it.</li><li>Fill it out with your checklist beside you.</li><li>Mail it, or drop it off in person.</li></ol><p class="mut small">Want Jodi to help with the form? Send her your plan from the Plan tab.</p>';
+ return '<div class="scrim" data-act="sheetx"><div class="sheet stack" role="dialog"><h1>'+(kind==='online'?'Apply online':'Apply by mail')+'</h1>'+body+'<button class="btn ghost" data-act="sheetx">Stay here</button></div></div>';
+}
+
+/* ---------- render ---------- */
+var VIEWS={home:vHome,chat:vChat,quiz:vQuiz,results:vResults,detail:vDetail,plan:vPlan,savings:vSavings,family:vFamily,prefs:vPrefs};
+function render(keep){
+ var app=$('#app');app.className='app'+(P.text==='big'?' big':'');
+ var sc=$('#screen');sc.innerHTML=VIEWS[S.screen]();
+ var dockOn={home:'home',plan:'plan',savings:'savings',prefs:'prefs',detail:'plan',family:'plan'}[S.screen];
+ ['home','plan','savings','prefs'].forEach(function(k){var b=$('#d-'+k);b.innerHTML=ico({home:'home',plan:'plan',savings:'save',prefs:'pref'}[k])+({home:'Home',plan:'Plan',savings:'Savings',prefs:'Preference'}[k]);b.className=dockOn===k?'on':''});
+ var slot=$('#askslot');
+ if(S.screen==='home')slot.innerHTML='<button class="ask" data-act="go" data-v="chat"><span>Ask Cova anything</span><span class="mb">'+ico('mic')+'</span></button>';
+ else if(S.screen==='chat')slot.innerHTML='<form class="compose" id="cf"><button type="button" class="round" id="micb" data-act="mic" aria-label="Speak">'+ico('mic')+'</button><input id="ci" autocomplete="off" placeholder="Type or tap the mic" aria-label="Message to Cova"><button class="round fill" aria-label="Send">'+ico('send')+'</button></form>';
+ else slot.innerHTML='';
+ $('#overlay').innerHTML=S.sheet==='human'?vHuman():S.sheet==='online'||S.sheet==='mail'?vApply(S.sheet):'';
+ if(!keep)sc.scrollTop=0;
+ if(S.screen==='chat')sc.scrollTop=sc.scrollHeight;
+ var z=$('#zipin');if(z)z.addEventListener('input',function(){S.zip=z.value.replace(/\D/g,'');z.value=S.zip;$('#qnext').disabled=!/^\d{5}$/.test(S.zip)});
+ var cf=$('#cf');if(cf)cf.addEventListener('submit',function(e){e.preventDefault();var i=$('#ci');var v=i.value;i.value='';say(v)});
+}
+
+/* ---------- assistant ---------- */
+function detect(t){
+ t=t.toLowerCase();var f=[];
+ if(/real person|human|speak to|talk to (a |some)|someone|call me|call back/.test(t))return{human:true,reply:"Of course. A real person can help. I am opening that for you now."};
+ if(/jodi|daughter|family|share/.test(t))return P.saved.length?{reply:"I can text a short summary to Jodi. You choose what she sees.",cta:{label:'Review the text',act:'family'}}:{reply:"Let us find something to save first, then I can send it to Jodi. What would you like help with?",chips:['Food','Medicine','Bills','Events']};
+ if(/food|grocer|hungry|eat|meal|snap|pantry/.test(t))f.push('food');
+ if(/medic|prescri|pharm|drug|pill|doctor|medicare/.test(t))f.push('medicine');
+ if(/bill|electric|power|heat|gas|phone|internet|utilit|afford|money/.test(t))f.push('bills');
+ if(/event|class|library|senior center|things to do|activit|lonely|market/.test(t))f.push('events');
+ if(f.length){f.forEach(function(x){if(!has(S,x))S.needs.push(x)});
+  var nm=f.map(function(x){return NAMES[x]}).join(' and ');
+  return{reply:"Got it. I can help with "+nm+". I will ask a few short questions, one at a time. You can stop whenever you like.",cta:{label:'Start the questions',act:'startq'}}}
+ return{reply:"I am not sure I understood, and I would rather ask than guess. Which of these is closest?",chips:['Food','Medicine','Bills','Events','Talk to a person']};
+}
+function say(text){
+ text=(text||'').trim();if(!text||S.busy)return;
+ S.chat.push({f:'m',t:text});S.busy=true;render(true);
+ var r=detect(text),reply=r.reply,t0=Date.now();
+ var done=function(){var wait=Math.max(0,700-(Date.now()-t0));setTimeout(function(){S.busy=false;S.chat.push({f:'c',t:reply,cta:r.cta,chips:r.chips});if(r.human)S.sheet='human';speak(reply);render(true)},wait)};
+ try{var c=new AbortController();var to=setTimeout(function(){c.abort()},5000);
+  fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text,needs:S.needs}),signal:c.signal})
+   .then(function(x){return x.ok?x.json():null}).then(function(j){clearTimeout(to);if(j&&j.reply&&!r.human)reply=j.reply;done()}).catch(function(){clearTimeout(to);done()});
+ }catch(e){done()}
+}
+function mic(){
+ var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){toast("Voice is not available in this browser. You can type instead.");return}
+ try{var r=new R();r.lang='en-US';r.interimResults=false;var b=$('#micb');if(b)b.classList.add('live');
+  r.onresult=function(e){say(e.results[0][0].transcript)};
+  r.onend=function(){var b=$('#micb');if(b)b.classList.remove('live')};
+  r.onerror=function(){toast("I did not catch that. Try again, or type.")};r.start()}catch(e){toast("Voice did not start. You can type instead.")}
+}
+
+/* ---------- events ---------- */
+function go(v){S.screen=v;S.sheet=null;render()}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var a=el.getAttribute('data-act'),v=el.getAttribute('data-v');
+ if(a==='sheetx'&&e.target!==el&&el.classList.contains('scrim'))return;
+ switch(a){
+  case 'go':go(v);break;
+  case 'back':go(S.prev||'home');break;
+  case 'need':S.screen='chat';render();say({food:'I need help with food',medicine:'I need help with medicine',bills:'I need help with bills',events:'I want to find events'}[v]);break;
+  case 'chip':say(v);break;
+  case 'startq':S.qi=0;if(!S.needs.length)S.needs=[];S.screen='quiz';render();break;
+  case 'qopt':var key=stepsList()[S.qi];if(Q[key].multi){var i=S.needs.indexOf(v);i>-1?S.needs.splice(i,1):S.needs.push(v)}else S[key]=v;render(true);break;
+  case 'qnext':if(S.qi>=stepsList().length-1){S.screen='results';render()}else{S.qi++;render()}break;
+  case 'qback':if(S.qi>0){S.qi--;render()}else go('chat');break;
+  case 'qstop':go('home');break;
+  case 'restart':S.needs=[];S.age=S.medicare=S.house=S.income=null;S.qi=0;S.screen='quiz';render();break;
+  case 'detail':S.prev=S.screen==='detail'?S.prev:S.screen;S.detail=v;S.screen='detail';render();break;
+  case 'save':var j=P.saved.indexOf(v);if(j>-1){P.saved.splice(j,1);toast('Removed from your plan')}else{P.saved.push(v);toast('Saved to your plan')}persist();render(true);break;
+  case 'unsave':P.saved.splice(P.saved.indexOf(v),1);persist();render(true);break;
+  case 'evsave':var k2=P.ev.indexOf(v);if(k2>-1){P.ev.splice(k2,1)}else{P.ev.push(v);toast('Event saved')}persist();render(true);break;
+  case 'tick':P.done[v]=!P.done[v];persist();render(true);break;
+  case 'apply':S.sheet=v;render(true);break;
+  case 'sheetx':S.sheet=null;render(true);break;
+  case 'human':S.sheet='human';render(true);break;
+  case 'callback':S.sheet=null;render(true);toast('A person will call you back. (Prototype)');break;
+  case 'family':S.prev=S.screen;S.sent=false;S.screen='family';render();break;
+  case 'share':P.share[v]=!P.share[v];persist();render(true);break;
+  case 'send':S.sent=true;render();break;
+  case 'copy':try{navigator.clipboard.writeText(famText()).then(function(){toast('Copied')},function(){toast('Press and hold the text to copy')})}catch(x){toast('Press and hold the text to copy')}break;
+  case 'text':P.text=v;persist();render(true);break;
+  case 'voice':P.voice=!P.voice;persist();if(!P.voice&&window.speechSynthesis)speechSynthesis.cancel();render(true);break;
+  case 'reset':P.saved=[];P.ev=[];P.done={};P.share={saved:true,steps:true,zip:false};persist();render(true);toast('Cleared');break;
+  case 'mic':mic();break;
+ }
+});
+window.__cova={S:S,P:P,go:go};
+render();
+})();
+</script>
+
+</html>
